@@ -21,41 +21,41 @@ export const STATUS_CONFIG: Record<
   SubmitStatus,
   { label: string; bg: string; text: string }
 > = {
-  init: { label: "Init", bg: "bg-gray-100", text: "text-gray-600" },
+  init: { label: "Fase 1", bg: "bg-[#EEF0FF]", text: "text-primary" },
   simulation_uploaded: {
-    label: "Simulation Uploaded",
-    bg: "bg-[#EEF0FF]",
-    text: "text-primary",
+    label: "Fase 2",
+    bg: "bg-amber-100",
+    text: "text-amber-600",
   },
   reviewed: {
-    label: "Reviewed",
-    bg: "bg-yellow-100",
-    text: "text-yellow-800",
+    label: "Fase 3",
+    bg: "bg-blue-100",
+    text: "text-blue-500",
   },
   submitted: {
-    label: "Submitted",
-    bg: "bg-blue-100",
-    text: "text-blue-800",
+    label: "Fase 4",
+    bg: "bg-emerald-100",
+    text: "text-emerald-500",
   },
   closed: {
-    label: "Closed",
-    bg: "bg-green-100",
-    text: "text-green-800",
+    label: "Selesai",
+    bg: "bg-gray-100",
+    text: "text-gray-500",
   },
   rejected: {
-    label: "Rejected",
+    label: "Ditolak",
     bg: "bg-red-100",
-    text: "text-red-800",
+    text: "text-red-500",
   },
   closed_proof_pending: {
-    label: "Closed Proof Pending",
-    bg: "bg-orange-100",
-    text: "text-orange-800",
+    label: "Menunggu Approval Admin",
+    bg: "bg-amber-100",
+    text: "text-amber-600",
   },
   closed_proof_rejected: {
-    label: "Closed Proof Rejected",
+    label: "Pengajuan Komisi Ditolak",
     bg: "bg-red-100",
-    text: "text-red-800",
+    text: "text-red-500",
   },
 };
 
