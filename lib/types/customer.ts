@@ -6,7 +6,8 @@ export type SubmitStatus =
   | "closed"
   | "rejected"
   | "closed_proof_pending"
-  | "closed_proof_rejected";
+  | "closed_proof_rejected"
+  | "admin_final_proof_pending";
 
 export interface Customer {
   id: string;
@@ -72,7 +73,7 @@ export const STATUS_CONFIG: Record<
     text: "text-red-500",
   },
   closed_proof_pending: {
-    label: "Menunggu Approval Admin",
+    label: "Menunggu Approval Team Leader",
     bg: "bg-amber-100",
     text: "text-amber-600",
   },
@@ -80,6 +81,11 @@ export const STATUS_CONFIG: Record<
     label: "Pengajuan Komisi Ditolak",
     bg: "bg-red-100",
     text: "text-red-500",
+  },
+  admin_final_proof_pending: {
+    label: "Menunggu Approval Admin",
+    bg: "bg-blue-100",
+    text: "text-blue-600",
   },
 };
 
@@ -92,4 +98,5 @@ export const ALL_STATUSES: SubmitStatus[] = [
   "rejected",
   "closed_proof_pending",
   "closed_proof_rejected",
+  "admin_final_proof_pending",
 ];

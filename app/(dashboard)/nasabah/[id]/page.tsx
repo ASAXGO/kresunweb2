@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import StatusBadge from "@/components/nasabah/status-badge";
+import ClosedProofActions from "@/components/nasabah/closed-proof-actions";
 import type { CustomerDetail } from "@/lib/types/customer";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -132,6 +133,22 @@ export default async function CustomerDetailPage({
 
   const customer = data as unknown as CustomerDetail;
 
+  // Get logged-in user's role
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+  const { data: profile } = authUser
+    ? await supabase
+        .from("users")
+        .select("id, role")
+        .eq("id", authUser.id)
+        .single()
+    : { data: null };
+
+  const isTeamLeader = profile?.role === "team_leader";
+  const showActions =
+    isTeamLeader && customer.submit_status === "closed_proof_pending";
+
   // Generate signed URLs for all documents in parallel
   const [
     ktpSignedUrl,
@@ -258,11 +275,20 @@ export default async function CustomerDetailPage({
           customer.closed_proof_info ||
           customer.closed_proof_rejected_reason ||
           customer.closed_proof_team_leader?.name ||
-          customer.closed_proof_admin?.name) && (
+          customer.closed_proof_admin?.name ||
+          showActions) && (
           <section className="rounded-xl border border-gray-200 bg-white p-6">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500">
-              Bukti Closing
-            </h2>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+                Bukti Closing
+              </h2>
+              {showActions && (
+                <ClosedProofActions
+                  customerId={customer.id}
+                  userId={profile!.id}
+                />
+              )}
+            </div>
             <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
               <div>
                 <p className="mb-1.5 text-xs font-medium text-gray-500">Bukti</p>
