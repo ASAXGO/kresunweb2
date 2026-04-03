@@ -25,13 +25,46 @@ No test framework is configured yet.
 
 - `app/(auth)/login/` — Login page (public)
 - `app/(dashboard)/` — Protected dashboard pages
+  - `nasabah/` — Customer list (search, filter by status, pagination)
+  - `nasabah/[id]/` — Customer detail (info, inline document previews with signed URLs, simulasi, bukti closing)
+  - `master-nasabah/` — Master customer list (search, filter by status, pagination)
+  - `wilayah/` — Regions list with nested areas (search across both, no pagination)
+  - `bank/` — Bank list (search by name/code, pagination)
+  - `agen/` — User/agent list (search by name/email, filter by role, pagination)
 - `app/layout.tsx` — Root layout
 - `proxy.ts` — Auth guard (Next.js 16 replacement for `middleware.ts`)
 
 ### Key directories
 
 - `lib/supabase/` — Supabase client factories (`server.ts` for Server Components, `client.ts` for Client Components)
-- `components/` — Shared UI components
+- `lib/types/` — TypeScript types and config constants
+  - `customer.ts` — Customer, CustomerDetail, SubmitStatus, STATUS_CONFIG
+  - `master-customer.ts` — MasterCustomer, MasterCustomerStatus, MASTER_STATUS_CONFIG
+  - `region.ts` — Region, Area
+  - `bank.ts` — Bank
+  - `user.ts` — User, UserListItem, UserRole, ROLE_CONFIG
+- `components/` — Shared UI components, organized per feature
+  - `nasabah/` — CustomerTable, SearchFilter, StatusBadge
+  - `master-nasabah/` — MasterCustomerTable, MasterSearchFilter, MasterStatusBadge
+  - `wilayah/` — RegionTable, WilayahSearchFilter
+  - `bank/` — BankTable, BankSearchFilter
+  - `agen/` — AgenTable, AgenSearchFilter, RoleBadge
+  - `sidebar.tsx` — Navigation sidebar
+
+### Database (Supabase)
+
+Key tables: `customers`, `master_customers`, `regions`, `areas`, `banks`, `users`
+
+**Storage**: Private buckets (`ktp`, `kk`, `sk`, `akte`, `simulation`, `closed_proof`, `additional_document`). Document URLs in DB are relative paths (e.g. `{user_id}/{timestamp}.jpg`). Use signed URLs via `supabase.storage.from(bucket).createSignedUrl()` to access files.
+
+**RLS policies**: CMS roles (`bod`, `admin`, `team_leader`) have read access to all storage objects and all users via `public.is_cms_role()` — a `SECURITY DEFINER` function that avoids recursive RLS checks on the `users` table.
+
+### Page patterns
+
+- **List pages**: Server Component fetches data with Supabase query → passes to Client Component table with pagination
+- **Search/filter**: Client Component with debounced search (300ms), URL param-driven state (`?search=&status=&page=`)
+- **Detail pages**: Server Component, `params` is a `Promise` (Next.js 16), joins related tables
+- **Document previews**: Images shown inline (`<img>`), PDFs show icon with link. Signed URLs generated server-side in parallel via `Promise.all`
 
 ### Environment variables
 

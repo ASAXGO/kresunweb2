@@ -11,6 +11,7 @@ const menuItems = [
   { label: "Wilayah", href: "/wilayah" },
   { label: "Bank", href: "/bank" },
   { label: "Agen", href: "/agen" },
+  { label: "Laporan", href: "/laporan" },
 ];
 
 function roleLabel(role: string): string {
