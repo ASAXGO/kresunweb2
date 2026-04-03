@@ -110,6 +110,23 @@ export default async function CustomerDetailPage({
   const { id } = await params;
   const supabase = await createClient();
 
+  // Get logged-in user first
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+
+  let userRole: string | undefined;
+  let userId: string | undefined;
+  if (authUser) {
+    const { data: profile } = await supabase
+      .from("users")
+      .select("id, role")
+      .eq("id", authUser.id)
+      .single();
+    userRole = profile?.role ?? undefined;
+    userId = profile?.id ?? undefined;
+  }
+
   const { data, error } = await supabase
     .from("customers")
     .select(
@@ -132,22 +149,15 @@ export default async function CustomerDetailPage({
   }
 
   const customer = data as unknown as CustomerDetail;
+  const showTeamLeaderActions =
+    userRole === "team_leader" &&
+    customer.submit_status === "closed_proof_pending";
+  const showAdminActions =
+    (userRole === "admin" || userRole === "bod") &&
+    customer.submit_status === "admin_final_proof_pending";
+  const showActions = showTeamLeaderActions || showAdminActions;
 
-  // Get logged-in user's role
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-  const { data: profile } = authUser
-    ? await supabase
-        .from("users")
-        .select("id, role")
-        .eq("id", authUser.id)
-        .single()
-    : { data: null };
 
-  const isTeamLeader = profile?.role === "team_leader";
-  const showActions =
-    isTeamLeader && customer.submit_status === "closed_proof_pending";
 
   // Generate signed URLs for all documents in parallel
   const [
@@ -285,7 +295,8 @@ export default async function CustomerDetailPage({
               {showActions && (
                 <ClosedProofActions
                   customerId={customer.id}
-                  userId={profile!.id}
+                  userId={userId!}
+                  mode={showTeamLeaderActions ? "team_leader" : "admin"}
                 />
               )}
             </div>
