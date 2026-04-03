@@ -17,6 +17,30 @@ export interface Customer {
   banks: { name: string } | null;
 }
 
+export interface CustomerDetail {
+  id: string;
+  name: string | null;
+  phone_number: string | null;
+  submit_status: SubmitStatus;
+  created_at: string;
+  ktp_url: string | null;
+  kk_url: string | null;
+  sk_url: string | null;
+  akte_url: string | null;
+  simulation_url: string | null;
+  simulation_info: string | null;
+  review_info: string | null;
+  additional_document_url: string | null;
+  closed_proof_url: string | null;
+  closed_proof_info: string | null;
+  closed_proof_rejected_reason: string | null;
+  banks: { name: string } | null;
+  master_customers: { name: string | null } | null;
+  created_by_user: { name: string } | null;
+  closed_proof_team_leader: { name: string } | null;
+  closed_proof_admin: { name: string } | null;
+}
+
 export const STATUS_CONFIG: Record<
   SubmitStatus,
   { label: string; bg: string; text: string }
