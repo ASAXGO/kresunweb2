@@ -29,27 +29,50 @@ export default async function RegistrasiPage({
     supabase.from("banks").select("id, name, code").order("name"),
     supabase.from("users").select("id, name, role").eq("role", "team_leader").order("name"),
     supabase.from("users").select("id, name, role").eq("role", "manager_bisnis").order("name"),
-    supabase.from("users").select("id, name, role").in("role", ["sales_force", "sales"]).order("name"),
+    supabase.from("users").select("id, name, role").eq("role", "sales").order("name"),
     supabase.from("users").select("id, name, role").in("role", ["hrd", "adm", "finance", "it", "legal"]).order("name"),
     supabase.from("users").select("id, name, role").eq("role", "manager_operasional").order("name"),
   ]);
 
 
   let initialData: EmployeeInitialData | null = null;
+  let initialLedTeamLeaderIds: string[] = [];
+  let initialLedSalesIds: string[] = [];
+  let initialLedStafIds: string[] = [];
+
   if (editId) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("users")
       .select(
         "id, name, email, role, ktp, alamat, nik, divisi, " +
         "region_id, area_id, bank_id, no_kk, penempatan, " +
-        "bank_area, bank_cabang, gaji, transport, fee, " +
+        "bank_cabang, gaji, transport, fee, " +
         "nama_referral, id_referral, status_kepegawaian, " +
         "nama_pt, tanggal_bergabung, team_leader_id"
       )
       .eq("id", editId)
-      .single();
+      .maybeSingle();
+
+    if (error) {
+      console.error(
+        "[registrasi] fetch edit data error:",
+        JSON.stringify(error, Object.getOwnPropertyNames(error))
+      );
+    }
 
     initialData = (data as EmployeeInitialData | null) ?? null;
+
+    const { data: subs } = await supabase
+      .from("users")
+      .select("id, role")
+      .eq("team_leader_id", editId);
+
+    const subordinates = (subs ?? []) as { id: string; role: string | null }[];
+    initialLedTeamLeaderIds = subordinates.filter((s) => s.role === "team_leader").map((s) => s.id);
+    initialLedSalesIds = subordinates.filter((s) => s.role === "sales").map((s) => s.id);
+    initialLedStafIds = subordinates
+      .filter((s) => ["hrd", "adm", "finance", "it", "legal"].includes(s.role ?? ""))
+      .map((s) => s.id);
   }
 
   return (
@@ -59,7 +82,7 @@ export default async function RegistrasiPage({
       banks={(banks ?? []) as unknown as { id: string; name: string | null; code: string | null }[]}
       teamLeaders={(teamLeaders ?? []) as UserRow[]}
       managerBisnis={(managerBisnis ?? []) as UserRow[]}
-      salesForce={(salesForce ?? []) as UserRow[]}
+      sales={(salesForce ?? []) as UserRow[]}
       stafOps={(stafOps ?? []) as UserRow[]}
       managerOps={(managerOps ?? []) as UserRow[]}
       initialData={initialData}

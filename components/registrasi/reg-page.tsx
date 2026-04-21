@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { createClient } from "@/lib/supabase/client"
 import { Toast } from "@/components/ui/toast"
 import { FormGroup } from "./FormGroup";
 import { MultiCheckList } from "./MultiCheckList";
@@ -22,7 +23,7 @@ interface Props {
   banks: { id: string; name: string | null; code: string | null }[];
   teamLeaders: UserRow[];
   managerBisnis: UserRow[];
-  salesforce: UserRow[];
+  sales: UserRow[];
   stafOps: UserRow[];
   managerOps: UserRow[];
   initialData: EmployeeInitialData | null;
@@ -36,7 +37,7 @@ export default function RegistrasiKaryawan({
   banks,
   teamLeaders,
   managerBisnis,
-  salesforce,
+  sales,
   stafOps,
   managerOps,
   initialData,
@@ -75,6 +76,25 @@ export default function RegistrasiKaryawan({
   const [bankCabang, setBankCabang] = useState(initialData?.bank_cabang ?? "");
   const [noKK, setNoKK] = useState(initialData?.no_kk ?? "");
 
+  // Branch banks (loaded dynamically based on areaId)
+  const [branchBanks, setBranchBanks] = useState<{ id: string; name: string }[]>([]);
+
+  useEffect(() => {
+    if (!areaId) { setBranchBanks([]); return; }
+    const supabase = createClient();
+    supabase
+      .from("branch_banks")
+      .select("id, name, area_id")
+      .eq("area_id", areaId)
+      .order("name")
+      .then(({ data, error }) => {
+        console.log("[branch_banks] areaId:", areaId);
+        console.log("[branch_banks] data:", data);
+        console.log("[branch_banks] error:", error);
+        setBranchBanks(data ?? []);
+      });
+  }, [areaId]);
+
   // Gaji
   const [gaji, setGaji] = useState(initialData?.gaji?.toString() ?? "");
   const [transport, setTransport] = useState(initialData?.transport?.toString() ?? "");
@@ -94,10 +114,9 @@ export default function RegistrasiKaryawan({
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   // Computed
-  const showReferral = role === "sales_force" || role === "silent_force";
+  const showReferral = role === "sales" || role === "silent_force";
   const showSiteFields = penempatan === "site";
   const showNoKK = penempatan !== "";
-  const bankName = banks.find((b) => b.id === bank)?.name ?? "";
   const filteredAreas = areas.filter((a) => a.region_id === regionId);
 
   // ─── Handlers ───────────────────────────────────────────────────────────────
@@ -128,9 +147,18 @@ export default function RegistrasiKaryawan({
     setAreaId("");
   };
 
+  const handleArea = (val: string) => {
+    setAreaId(val);
+    setBankCabang("");
+  };
+
+  const handleBankCabang = (val: string) => {
+    setBankCabang(val);
+  };
+
   const handleBank = (val: string) => {
     setBank(val);
-    setBankArea(""); setBankCabang("");
+    setBankCabang("");
   };
 
   const handleReset = () => {
@@ -358,7 +386,7 @@ export default function RegistrasiKaryawan({
                     </FormGroup>
                     <FormGroup label="Sales Force yang Dipimpin" className="col-span-2">
                       <MultiCheckList
-                        list={salesforce.map((sf) => ({ value: sf.id, label: sf.name ?? "" }))}
+                        list={sales.map((sf) => ({ value: sf.id, label: sf.name ?? "" }))}
                         checked={selectedSF}
                         onChange={setSelectedSF}
                         placeholder="Cari nama sales force..."
@@ -370,7 +398,7 @@ export default function RegistrasiKaryawan({
                   </>
                 )}
 
-                {(role === "sales_force" || role === "silent_force") && (
+                {(role === "sales" || role === "silent_force") && (
                   <FormGroup label="Team Leader Atasan">
                     <select
                       className={selectCls}
@@ -482,7 +510,7 @@ export default function RegistrasiKaryawan({
                   <select
                     className={selectCls}
                     value={areaId}
-                    onChange={(e) => setAreaId(e.target.value)}
+                    onChange={(e) => handleArea(e.target.value)}
                     disabled={!regionId}
                   >
                     <option value="">
@@ -495,46 +523,35 @@ export default function RegistrasiKaryawan({
                 </FormGroup>
               </div>
 
-              <FormGroup label="Bank" required className="mb-4">
-                <select
-                  className={selectCls}
-                  value={bank}
-                  onChange={(e) => handleBank(e.target.value)}
-                >
-                  <option value="">— Pilih bank —</option>
-                  {banks.map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
-                </select>
-              </FormGroup>
-
-              {bank && (
-                <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 mb-4">
-                  <p className="text-xs font-medium text-gray-500 mb-3">
-                    Detail {bankName}
-                  </p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormGroup label={`Area ${bankName}`}>
-                      <input
-                        className={inputCls}
-                        type="text"
-                        placeholder={`Area ${bankName}`}
-                        value={bankArea}
-                        onChange={(e) => setBankArea(e.target.value)}
-                      />
-                    </FormGroup>
-                    <FormGroup label={`Cabang ${bankName}`}>
-                      <input
-                        className={inputCls}
-                        type="text"
-                        placeholder={`Cabang ${bankName}`}
-                        value={bankCabang}
-                        onChange={(e) => setBankCabang(e.target.value)}
-                      />
-                    </FormGroup>
-                  </div>
-                </div>
-              )}
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <FormGroup label="Bank" required>
+                  <select
+                    className={selectCls}
+                    value={bank}
+                    onChange={(e) => handleBank(e.target.value)}
+                  >
+                    <option value="">— Pilih bank —</option>
+                    {banks.map((b) => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                </FormGroup>
+                <FormGroup label="Cabang Bank" required>
+                  <select
+                    className={selectCls}
+                    value={bankCabang}
+                    onChange={(e) => handleBankCabang(e.target.value)}
+                    disabled={!areaId}
+                  >
+                    <option value="">
+                      {areaId ? "— Pilih cabang —" : "— Pilih kabupaten dulu —"}
+                    </option>
+                    {branchBanks.map((k) => (
+                      <option key={k.id} value={k.id}>{k.name}</option>
+                    ))}
+                  </select>
+                </FormGroup>
+              </div>
             </>
           )}
 

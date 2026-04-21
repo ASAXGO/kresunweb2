@@ -147,10 +147,10 @@ export async function registerEmployee(
     return { error: rpcError.message };
   }
 
-  // Direct update to ensure team_leader_id is saved (RPC may not handle it)
+  // Direct update for uuid field team_leader_id which RPC can't cast from text
   await admin
     .from("users")
-    .update({ team_leader_id: payload.team_leader_id ?? null })
+    .update({ team_leader_id: payload.team_leader_id || null })
     .eq("id", userId);
 
   revalidatePath("/agen");
@@ -201,12 +201,17 @@ export async function updateEmployee(
 
   if (error) return { error: error.message };
 
-  // Direct update to ensure team_leader_id is saved (RPC may not handle it)
+  // Direct update for uuid fields that RPC can't cast from text
   const adminClient = createAdminClient();
-  await adminClient
+  const { error: updateError } = await adminClient
     .from("users")
-    .update({ team_leader_id: payload.team_leader_id ?? null })
+    .update({
+      team_leader_id: payload.team_leader_id || null,
+      bank_cabang: payload.bank_cabang || null,
+    })
     .eq("id", userId);
+
+  if (updateError) return { error: updateError.message };
 
   revalidatePath("/agen");
   return { success: true };

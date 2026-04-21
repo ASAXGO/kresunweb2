@@ -184,7 +184,7 @@ export default function AgenTable({
                   {user.banks?.name || "-"}
                 </td>
                 <td className="px-4 py-3.5 text-sm text-gray-500">
-                  {user.team_leader?.name || "-"}
+                  {user.team_leader_id?.name || "-"}
                 </td>
                 <td className="px-4 py-3.5 text-xs text-gray-400">
                   {user.created_at ? formatDate(user.created_at) : "-"}

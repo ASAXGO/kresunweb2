@@ -5,7 +5,7 @@ export type UserRole =
   // BOD spesifik
   | "komisaris_utama" | "komisaris" | "direktur_utama" | "direktur"
   // Bisnis
-  | "manager_bisnis" | "kepala_cabang" | "sales_force" | "silent_force"
+  | "manager_bisnis" | "kepala_cabang" | "silent_force"
   // Operasional
   | "manager_operasional" | "hrd" | "adm" | "finance" | "it" | "legal";
 
@@ -17,17 +17,16 @@ export const ALL_ROLES: UserRole[] = [
   // BOD
   "komisaris_utama", "komisaris", "direktur_utama", "direktur",
   // Bisnis
-  "manager_bisnis", "kepala_cabang", "sales_force", "silent_force",
+  "manager_bisnis", "kepala_cabang", "silent_force",
   // Operasional
   "manager_operasional", "hrd", "adm", "finance", "it", "legal",
 ];
 
 export const ROLE_CONFIG: Record<UserRole, { label: string; bg: string; text: string }> = {
   // Lama
-  bod:               { label: "BOD",               bg: "bg-purple-100",  text: "text-purple-600"  },
+  bod:               { label: "BOD",                bg: "bg-purple-100",  text: "text-purple-600"  },
   admin:             { label: "Admin",              bg: "bg-blue-100",    text: "text-blue-600"    },
   team_leader:       { label: "Team Leader",        bg: "bg-emerald-100", text: "text-emerald-600" },
-  sales:             { label: "Sales",              bg: "bg-amber-100",   text: "text-amber-600"   },
   referral:          { label: "Referral",           bg: "bg-gray-100",    text: "text-gray-600"    },
   // BOD spesifik
   komisaris_utama:   { label: "Komisaris Utama",    bg: "bg-purple-100",  text: "text-purple-700"  },
@@ -37,7 +36,7 @@ export const ROLE_CONFIG: Record<UserRole, { label: string; bg: string; text: st
   // Bisnis
   manager_bisnis:    { label: "Manager Business",   bg: "bg-indigo-100",  text: "text-indigo-600"  },
   kepala_cabang:     { label: "Kepala Cabang",      bg: "bg-indigo-100",  text: "text-indigo-500"  },
-  sales_force:       { label: "Sales Force",        bg: "bg-amber-100",   text: "text-amber-600"   },
+  sales:             { label: "Sales Force",        bg: "bg-amber-100",   text: "text-amber-600"   },
   silent_force:      { label: "Silent Force",       bg: "bg-yellow-100",  text: "text-yellow-700"  },
   // Operasional
   manager_operasional: { label: "Manager Ops",      bg: "bg-teal-100",    text: "text-teal-700"    },
@@ -64,5 +63,5 @@ export interface UserListItem {
   regions: { name: string } | null;
   areas: { name: string } | null;
   banks: { name: string } | null;
-  team_leader: { name: string } | null;
+  team_leader_id: { name: string } | null;
 }
