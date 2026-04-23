@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import StatusBadge from "@/components/nasabah/status-badge";
 import ClosedProofActions from "@/components/nasabah/closed-proof-actions";
+import AdminClosingActions from "@/components/nasabah/admin-closing-actions";
 import type { CustomerDetail } from "@/lib/types/customer";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -135,6 +136,7 @@ export default async function CustomerDetailPage({
        simulation_url, simulation_info, review_info,
        additional_document_url,
        closed_proof_url, closed_proof_info, closed_proof_rejected_reason,
+       total_goals, komentar, komentar_file_url,
        banks(name),
        master_customers(name),
        created_by_user:users!customers_created_by_fkey(name),
@@ -153,9 +155,8 @@ export default async function CustomerDetailPage({
     userRole === "team_leader" &&
     customer.submit_status === "closed_proof_pending";
   const showAdminActions =
-    (userRole === "admin" || userRole === "bod") &&
+    userRole === "admin" &&
     customer.submit_status === "admin_final_proof_pending";
-  const showActions = showTeamLeaderActions || showAdminActions;
 
 
 
@@ -168,6 +169,7 @@ export default async function CustomerDetailPage({
     additionalDocSignedUrl,
     simulationSignedUrl,
     closedProofSignedUrl,
+    komentarFileSignedUrl,
   ] = await Promise.all([
     getSignedUrl(supabase, "ktp", customer.ktp_url),
     getSignedUrl(supabase, "kk", customer.kk_url),
@@ -176,6 +178,7 @@ export default async function CustomerDetailPage({
     getSignedUrl(supabase, "additional_document", customer.additional_document_url),
     getSignedUrl(supabase, "simulation", customer.simulation_url),
     getSignedUrl(supabase, "closed_proof", customer.closed_proof_url),
+    getSignedUrl(supabase, "komentar_file", customer.komentar_file_url),
   ]);
 
   return (
@@ -211,7 +214,7 @@ export default async function CustomerDetailPage({
 
       <div className="grid gap-6">
         {/* Informasi Umum */}
-        <section className="rounded-xl border border-gray-200 bg-white p-6">
+        <section className="rounded-xl border border-black bg-white p-6">
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500">
             Informasi Umum
           </h2>
@@ -235,7 +238,7 @@ export default async function CustomerDetailPage({
         </section>
 
         {/* Dokumen */}
-        <section className="rounded-xl border border-gray-200 bg-white p-6">
+        <section className="rounded-xl border border-black bg-white p-6">
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500">
             Dokumen
           </h2>
@@ -264,7 +267,7 @@ export default async function CustomerDetailPage({
         </section>
 
         {/* Simulasi & Review */}
-        <section className="rounded-xl border border-gray-200 bg-white p-6">
+        <section className="rounded-xl border border-black bg-white p-6">
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500">
             Simulasi & Review
           </h2>
@@ -280,23 +283,36 @@ export default async function CustomerDetailPage({
           </dl>
         </section>
 
+        {/* Total Goals + Komentar + Approve/Reject (admin only) */}
+        {userRole === "admin" && (
+          <AdminClosingActions
+            customerId={customer.id}
+            userId={userId!}
+            initialTotalGoals={customer.total_goals}
+            initialKomentar={customer.komentar}
+            initialFilePath={customer.komentar_file_url}
+            signedFileUrl={komentarFileSignedUrl}
+            canApprove={showAdminActions}
+          />
+        )}
+
         {/* Bukti Closing */}
         {(customer.closed_proof_url ||
           customer.closed_proof_info ||
           customer.closed_proof_rejected_reason ||
           customer.closed_proof_team_leader?.name ||
           customer.closed_proof_admin?.name ||
-          showActions) && (
-          <section className="rounded-xl border border-gray-200 bg-white p-6">
+          showTeamLeaderActions) && (
+          <section className="rounded-xl border border-black bg-white p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
                 Bukti Closing
               </h2>
-              {showActions && (
+              {showTeamLeaderActions && (
                 <ClosedProofActions
                   customerId={customer.id}
                   userId={userId!}
-                  mode={showTeamLeaderActions ? "team_leader" : "admin"}
+                  mode="team_leader"
                 />
               )}
             </div>

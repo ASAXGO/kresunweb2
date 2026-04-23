@@ -35,11 +35,16 @@ export interface CustomerDetail {
   closed_proof_url: string | null;
   closed_proof_info: string | null;
   closed_proof_rejected_reason: string | null;
+  total_rupiah: number | null;
+  commission_rates: Array<{ role: string; percentage: number }> | null;
   banks: { name: string } | null;
   master_customers: { name: string | null } | null;
   created_by_user: { name: string } | null;
   closed_proof_team_leader: { name: string } | null;
   closed_proof_admin: { name: string } | null;
+  total_goals: number | null;
+  komentar: string | null;
+  komentar_file_url: string | null;
 }
 
 export const STATUS_CONFIG: Record<

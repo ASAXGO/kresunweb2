@@ -21,12 +21,13 @@ export default async function AgenPage({
   let query = supabase
     .from("users")
     .select(
-      `id, name, email, role, created_at,
+      `id, name, email, role, created_at, team_leader_id,
        regions(name),
        areas(name),
        banks(name)`,
       { count: "exact" }
     )
+    .eq("is_active", true)
     .order("created_at", { ascending: false });
 
   if (search) {
@@ -44,7 +45,7 @@ export default async function AgenPage({
   const { data, count } = await query;
 
   // Resolve team_leader names via a second query
-  const rawUsers = (data ?? []) as unknown as (Omit<UserListItem, "team_leader"> & {
+  const rawUsers = (data ?? []) as unknown as (Omit<UserListItem, "team_leader_id"> & {
     team_leader_id: string | null;
   })[];
 
@@ -54,7 +55,7 @@ export default async function AgenPage({
     ),
   ];
 
-  let leaderMap = new Map<string, string>();
+  const leaderMap = new Map<string, string>();
   if (leaderIds.length > 0) {
     const { data: leaders } = await supabase
       .from("users")
@@ -67,7 +68,7 @@ export default async function AgenPage({
 
   const users: UserListItem[] = rawUsers.map((u) => ({
     ...u,
-    team_leader: u.team_leader_id
+    team_leader_id: u.team_leader_id
       ? { name: leaderMap.get(u.team_leader_id) ?? "-" }
       : null,
   }));

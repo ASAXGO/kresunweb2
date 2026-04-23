@@ -12,6 +12,7 @@ const menuItems = [
   { label: "Bank", href: "/bank" },
   { label: "Agen", href: "/agen" },
   { label: "Registrasi Karyawan", href: "/registrasi" },
+  { label: "Komisi", href: "/komisi" },
   { label: "Laporan", href: "/laporan" },
 ];
 
